@@ -1,10 +1,10 @@
-<script>
+<script lang="ts">
   import Graph from '~components/Graph';
   import Actions from '~components/Panel/Actions.svelte';
   import Search from '~components/Search';
   import Filters from '~components/Filters';
   import DiskUsage from '~components/DiskUsage';
-  import clickOutside from '~helpers/actions/clickOutside';
+  import { clickOutside } from '~helpers/attachments';
   import { panel } from '~helpers/stores';
 
   const hidePanelOnMobile = () => {
@@ -14,7 +14,7 @@
   };
 </script>
 
-<div class="panel" use:clickOutside={hidePanelOnMobile}>
+<div class="panel" {@attach clickOutside(hidePanelOnMobile)}>
   <Actions />
   <Graph />
   <Search />
@@ -27,7 +27,7 @@
     grid-area: panel;
     background: var(--color-background);
     overflow-y: auto;
-    height: 100vh;
+    height: 100dvh;
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }

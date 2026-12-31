@@ -1,6 +1,6 @@
 # Flood for Transmission z opcją „Download”
 
-Dodaje do menu pod prawym przyciskiem opcję **Download**, która ściąga pliki torrenta z serwera przez przeglądarkę. Jeden plik pobiera się bezpośrednio, kilka jako jeden ZIP. **Download folder** bierze wszystko, co leży w folderze torrenta, także pliki rozpakowane tam później. Bazuje na [flood-for-transmission](https://github.com/johman10/flood-for-transmission) z 19 lipca 2025.
+Dodaje do menu pod prawym przyciskiem opcję **Download**, która ściąga pliki torrenta z serwera przez przeglądarkę. Jeden plik pobiera się bezpośrednio, kilka jako jeden ZIP. **Download folder** bierze wszystko, co leży w folderze torrenta, także pliki rozpakowane tam później. Bazuje na [flood-for-transmission](https://github.com/johman10/flood-for-transmission), wersja 2.2.1 z 28 grudnia 2026. Wymaga Transmission 4.1 lub nowszego.
 
 Login sprawdza sam Transmission, więc nigdzie nie jest zapisane żadne hasło.
 
@@ -14,7 +14,7 @@ Login sprawdza sam Transmission, więc nigdzie nie jest zapisane żadne hasło.
 | `serwer/apparmor/` | dostęp Transmission do folderu z torrentami |
 | `serwer/systemd/` | włączenie motywu i start dopiero po podłączeniu dysku |
 
-Zmiany w kodzie źródłowym motywu są w `src/`. W `panel/build/main.js` ta sama zmiana jest wprowadzona bezpośrednio, bez ponownego budowania.
+Zmiany w kodzie motywu są w `src/`. Folder `panel/` to wynik `npm ci` i `npm run build` (folder `dist`), bez map źródłowych.
 
 ## Instalacja (sprawdzone na Ubuntu 26.04, Transmission 4.1.1, nginx, PHP 8.5)
 

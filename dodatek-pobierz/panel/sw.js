@@ -1,2 +1,27 @@
-if(!self.define){let e,o={};const i=(i,f)=>(i=new URL(i+".js",f).href,o[i]||new Promise((o=>{if("document"in self){const e=document.createElement("script");e.src=i,e.onload=o,document.head.appendChild(e)}else e=i,importScripts(i),o()})).then((()=>{let e=o[i];if(!e)throw new Error(`Module ${i} didn’t register its module`);return e})));self.define=(f,s)=>{const r=e||("document"in self?document.currentScript.src:"")||location.href;if(o[r])return;let d={};const c=e=>i(e,r),b={module:{uri:r},exports:d,require:c};o[r]=Promise.all(f.map((e=>b[e]||c(e)))).then((e=>(s(...e),d)))}}define(["./workbox-915e8d08"],(function(e){"use strict";self.addEventListener("message",(e=>{e.data&&"SKIP_WAITING"===e.data.type&&self.skipWaiting()})),e.precacheAndRoute([{url:"build/About-BWKgp9Rh.js",revision:"3f093cf0fc1b0d6c59fb42822ec7679d"},{url:"build/bundle.css",revision:"dcdf3138b71a4933d909f2292298c8ef"},{url:"build/Header-CYsfxvMG.js",revision:"75b0a6803ed0978f00df12a634018ee6"},{url:"build/main.js",revision:"376c1702e1e17aa359e72a2dd73cca2a"},{url:"build/Network-DFO2hhCG.js",revision:"3526c9a84f80aaa831b55f240636f729"},{url:"build/Peers-DdOIMwyy.js",revision:"243b2c9e9e3430bd1db44680eeaf9376"},{url:"build/Speed-BWkJvnjG.js",revision:"14aa137919a79352d48475c896ebe047"},{url:"build/Torrents-CjvNZIaJ.js",revision:"2d5f03f05c99a815d17f09a6660accd5"},{url:"build/UserInterface-ByVEjAiI.js",revision:"511373dc74d7fe0064c29f83a8632cb8"},{url:"fonts/Roboto-500/Roboto-500.woff2",revision:"1afbee5a09a022fe0287f16e9a48da1f"},{url:"fonts/Roboto-700/Roboto-700.woff2",revision:"3b38c16e4b39e5fd4017cd5055b0d505"},{url:"fonts/Roboto-700italic/Roboto-700italic.woff2",revision:"6d9c5fe65281e3034abe99931b7f0d85"},{url:"fonts/Roboto-italic/Roboto-italic.woff2",revision:"4dcf65b9b1c120ed423d78ed3d9880c1"},{url:"fonts/Roboto-regular/Roboto-regular.woff2",revision:"f84cb1bf9be983133497000554605b4d"},{url:"index.html",revision:"d8440f60784b1948131e3cfc9e77be8a"},{url:"style/colors.css",revision:"bfb4233d4e644ff9bcddc6bcb821ff2f"},{url:"style/fonts.css",revision:"1bda5c5fb0c0ea079dae8d9f109fe107"},{url:"style/reset.css",revision:"13bccbfc10bf767d25c983dfca08d1bd"}],{})}));
-//# sourceMappingURL=sw.js.map
+// Flood no longer uses a service worker. This removes the one that earlier
+// versions installed, see docs/adr/0001-no-service-worker.md.
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', (event) => {
+  const removeCaches = async () => {
+    // Other apps on the same domain can have caches too
+    const names = (await caches.keys()).filter(
+      (name) =>
+        name.startsWith('workbox-') && name.endsWith(self.registration.scope)
+    );
+    await Promise.all(names.map((name) => caches.delete(name)));
+  };
+
+  // Open pages are still from the old version, which can't load its other files
+  // without the cache. This shows the new version instead.
+  const reloadPages = async () => {
+    const pages = await self.clients.matchAll({ type: 'window' });
+    await Promise.all(pages.map((page) => page.navigate(page.url)));
+  };
+
+  event.waitUntil(
+    removeCaches()
+      .then(() => self.registration.unregister())
+      .then(reloadPages)
+  );
+});

@@ -1,38 +1,36 @@
-<script>
-  import { resizeableTable } from '~helpers/actions';
-  import { uiColumns, sorting, tableHeaderConfig } from '~helpers/stores';
+<script lang="ts">
+  import { resizeColumn } from '~helpers/attachments';
+  import type { UiColumn } from '~types/config';
+  import { columns, sorting, tableHeaderConfig } from '~helpers/stores';
 
-  export let id;
+  type Props = {
+    column: UiColumn;
+  };
 
-  const columnSizes = uiColumns.sizes;
+  let { column }: Props = $props();
 
-  const handleResize = (newWidth) => {
-    const columnIndex = $uiColumns.findIndex((column) => column.id === id);
-    const column = { ...$uiColumns[columnIndex], width: newWidth };
-    const newColumns = [...$uiColumns];
-    newColumns.splice(columnIndex, 1, column);
-    uiColumns.set(newColumns);
+  const sorted = $derived(sorting.value.id === column.id);
+
+  const handleResize = (width: number) => {
+    columns.setWidth(column.id, width);
   };
 
   const handleClick = () => {
-    sorting.updateToColumn(id);
+    sorting.updateToColumn(column.id);
   };
 </script>
 
-{#if id}
-  <th
-    class="header"
-    class:sorting={id === $sorting.id}
-    class:asc={$sorting.id === id && $sorting.direction === 'asc'}
-    class:desc={$sorting.id === id && $sorting.direction === 'desc'}
-    class:wrap={$tableHeaderConfig}
-    style="width: {$columnSizes[id]}px"
-    on:click={handleClick}
-  >
-    {uiColumns.getColumnLabel(id)}
-    <span class="handle" use:resizeableTable={handleResize}></span>
-  </th>
-{/if}
+<th
+  class={[
+    'header',
+    { wrap: tableHeaderConfig.value, sorting: sorted },
+    sorted && sorting.value.direction,
+  ]}
+  onclick={handleClick}
+>
+  {columns.getColumnLabel(column.id)}
+  <span class="handle" {@attach resizeColumn(handleResize)}></span>
+</th>
 
 <style>
   .header {
@@ -40,17 +38,15 @@
     white-space: nowrap;
     border-right: 1px solid var(--color-column-header-border);
     cursor: pointer;
-    flex: 0 0 auto;
     transition: color 0.15s;
     font-weight: 400;
     text-align: left;
-    height: 24px;
+    min-height: 24px;
+    align-content: center;
     background-color: var(--color-column-header-background);
     box-shadow: 0 1px 0 var(--color-column-header-shadow);
     color: var(--color-column-header-text);
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    position: relative;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 0 8px;
@@ -97,6 +93,7 @@
     position: absolute;
     cursor: col-resize;
     user-select: none;
+    touch-action: none;
     height: 100%;
   }
 </style>

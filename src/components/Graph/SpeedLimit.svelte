@@ -1,32 +1,29 @@
-<script>
+<script lang="ts">
   import { session } from '~helpers/stores';
-  import { getSize } from '~helpers/sizeHelper';
+  import { getSpeed } from '~helpers/sizeHelper';
   import Icon from '~components/Icon';
-  import {
-    SESSION_COLUMN_UNITS,
-    SESSION_COLUMN_UNITS_SPEED,
-  } from '~helpers/constants/columns';
+  import { SESSION_COLUMN } from '~helpers/constants/columns';
+  import type { SpeedDirection } from '~types/speed';
 
-  export let direction;
-  export let hidden = false;
+  type Props = {
+    direction: SpeedDirection;
+  };
 
-  const speedLimit = session.speedLimit(direction);
-  $: ({ value: limit, size: limitSize } = getSize($speedLimit, {
-    isSpeed: true,
-    startSize: 'kB',
-    perSize: $session[SESSION_COLUMN_UNITS]?.[SESSION_COLUMN_UNITS_SPEED],
-  }));
+  let { direction }: Props = $props();
+
+  // A limit of 0 is an actual limit, only without a limit it's unlimited
+  const speedLimit = $derived(session.speedLimit(direction) ?? null);
+  const limit = $derived(
+    speedLimit === null
+      ? null
+      : getSpeed(speedLimit, session.value?.[SESSION_COLUMN.UNITS], 'kB')
+  );
 </script>
 
-<div
-  class="limit"
-  class:upload={direction === 'upload'}
-  class:download={direction === 'download'}
-  class:hidden={hidden}
->
+<div class={['limit', direction]}>
   {#if limit}
-    {limit}
-    <span class="speed__size">{limitSize}</span>
+    {limit.value}
+    <span class="speed__size">{limit.size}</span>
   {:else}
     <Icon name="InfinityIcon" />
   {/if}
@@ -44,7 +41,6 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    transition: opacity 0.25s;
   }
 
   .limit.upload {
@@ -63,9 +59,5 @@
 
   .speed__size {
     white-space: nowrap;
-  }
-
-  .hidden {
-    opacity: 0;
   }
 </style>

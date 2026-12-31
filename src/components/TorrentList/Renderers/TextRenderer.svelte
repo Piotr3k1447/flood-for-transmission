@@ -1,18 +1,21 @@
-<script>
-  export let value;
-  export let torrentStatusClass = null;
-  export let size = 'normal';
+<script lang="ts">
+  type Props = {
+    // Undefined for a moment after its column is enabled
+    value: string | number | undefined;
+    size?: 'normal' | 'big';
+  };
+
+  let { value, size = 'normal' }: Props = $props();
 </script>
 
-<span class:big={size === 'big'} class={torrentStatusClass}>{value}</span>
+<span class={{ big: size === 'big' }}>{value}</span>
 
 <style>
   .big {
     font-size: 14px;
   }
 
-  .active.big,
-  .seeding.big {
+  :global(tr.active) .big {
     font-weight: 500;
   }
 </style>

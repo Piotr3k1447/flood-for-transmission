@@ -1,74 +1,37 @@
-<script>
+<script lang="ts">
   import Checkbox from '~components/Checkbox';
-  import Button from '~components/Button';
-  import { modals, torrents, alerts, selectedTorrents } from '~helpers/stores';
+  import ActionForm from '~components/Modal/ActionForm.svelte';
+  import { alerts, deleteDataByDefault, torrents } from '~helpers/stores';
+  import { t } from '~helpers/translationHelper';
+  import type { TorrentId } from '~types/transmission';
 
-  let loading = false;
-  let deleteData = false;
+  type Props = {
+    ids: TorrentId[];
+  };
 
-  const term = $selectedTorrents.length > 1 ? 'torrent' : 'torrents';
+  let { ids }: Props = $props();
 
-  const handleRemove = () => {
-    if (loading) return;
+  let deleteData = $state(deleteDataByDefault.value);
 
-    loading = true;
-    if (!$selectedTorrents.length) {
-      loading = false;
-      alerts.add('Select at least one torrent to continue', 'negative');
-      return;
-    }
-    torrents
-      .remove($selectedTorrents, deleteData)
-      .then(() => {
-        torrents.set(
-          $torrents.filter((t) => !$selectedTorrents.includes(t.id))
-        );
-        alerts.add(`Succesfully removed ${$selectedTorrents.length} ${term}`);
-        selectedTorrents.clear();
-        modals.close();
-      })
-      .catch(() => {
-        alerts.add(`Failed to remove ${term}`, 'negative');
-      });
+  const handleSubmit = async () => {
+    // The props are gone when the modal is closed in the meantime
+    const count = ids.length;
+    await torrents.remove(ids, deleteData);
+    alerts.add(t('removeTorrents.succeeded', { count }));
   };
 </script>
 
-<h1>Remove torrents</h1>
-
-<div class="content">
-  <form on:submit|preventDefault={handleRemove}>
-    <p>Are you sure you want to remove {$selectedTorrents.length} {term}?</p>
-    <Checkbox label="Delete local data" bind:checked={deleteData} />
-    <div class="button-group">
-      <Button priority="tertiary" on:click={modals.close}>Cancel</Button>
-      <Button priority="primary" loading={loading} type="submit">
-        Remove torrents
-      </Button>
-    </div>
-  </form>
-</div>
+<ActionForm
+  title={t('removeTorrents.title')}
+  submitLabel={t('removeTorrents.submit')}
+  errorMessage={t('removeTorrents.failed', { count: ids.length })}
+  onsubmit={handleSubmit}
+>
+  <p>{t('removeTorrents.question', { count: ids.length })}</p>
+  <Checkbox label={t('removeTorrents.deleteData')} bind:checked={deleteData} />
+</ActionForm>
 
 <style>
-  h1 {
-    color: var(--color-modal-header);
-    font-size: 20px;
-    font-weight: 500;
-    padding: 20px 25px 0;
-  }
-
-  .content {
-    overflow-y: auto;
-    padding: 20px 25px 20px 25px;
-    color: var(--color-modal-text);
-  }
-
-  .button-group {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 25px;
-    gap: 10px;
-  }
-
   p {
     font-size: 14px;
     margin-bottom: 15px;

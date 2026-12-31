@@ -1,55 +1,79 @@
-<script>
-  import { paths, diskUsage, session } from '~helpers/stores';
-  import Transmission from '~helpers/Transmission';
-  import ProgressBar from '../ProgressBar/ProgressBar.svelte';
-  import { SESSION_COLUMN_RPC_VERSION } from '~helpers/constants/columns';
+<script lang="ts">
+  import { paths, diskUsage, freeSpaces, session } from '~helpers/stores';
+  import { FREE_SPACE_MAX_AGE } from '~helpers/constants/freeSpace';
+  import { formatFreeSpace } from '~helpers/freeSpaceHelper';
+  import { formatPercentage } from '~helpers/numberHelper.svelte';
+  import { t } from '~helpers/translationHelper';
+  import ProgressBar from '~components/ProgressBar';
 
-  const transmission = new Transmission();
-
-  let data = $derived(
-    Promise.all(
-      $paths.map((path) => {
-        return transmission.getFreeSpace(path).then((result) => {
-          return result.arguments;
-        });
-      })
-    ).then((results) => {
-      return results.reduce((acc, curr) => {
-        acc[curr.path] = getProgress(curr);
-        return acc;
-      }, {});
-    })
-  );
-
-  const getProgress = (pathSpace) => {
-    const freeSpace = pathSpace?.['size-bytes'];
-    const totalSpace = pathSpace?.total_size;
-    const usedSpace = totalSpace - freeSpace;
-    return Math.round((usedSpace / totalSpace) * 100);
+  type Usage = {
+    path: string;
+    progress: number;
+    failed?: boolean;
+    label?: string;
+    title?: string;
   };
+
+  const getUsage = (path: string): Usage => {
+    const space = freeSpaces.get(path);
+
+    // Not loaded yet
+    if (space === undefined) return { path, progress: 0 };
+
+    if (space === null) {
+      return {
+        path,
+        progress: 100,
+        failed: true,
+        label: t('panel.diskUsageError'),
+      };
+    }
+
+    const usedSpace = space.total_size - space.size_bytes;
+    const percentage = Math.round((usedSpace / space.total_size) * 100);
+    return {
+      path,
+      progress: percentage,
+      label: formatPercentage(percentage),
+      title: formatFreeSpace(space, session.value?.units),
+    };
+  };
+
+  const usages = $derived(paths.value.map(getUsage));
+
+  $effect(() => {
+    if (!diskUsage.value) return;
+
+    const commonPaths = paths.value;
+    const update = () => {
+      for (const path of commonPaths) void freeSpaces.load(path);
+    };
+
+    update();
+    const interval = setInterval(update, FREE_SPACE_MAX_AGE);
+    return () => clearInterval(interval);
+  });
 </script>
 
-{#if $diskUsage && $session[SESSION_COLUMN_RPC_VERSION] >= 15}
-  {#await data then pathSpaces}
-    <div class="wrapper">
-      <h2>Disk usage</h2>
-      <ul>
-        {#each Object.entries(pathSpaces) as [path, progress] (path)}
-          <li class="path-item">
-            <div class="path-details">
-              <span>
-                {path}
-              </span>
-              <span>
-                {progress}%
-              </span>
-            </div>
-            <ProgressBar progress={progress} />
-          </li>
-        {/each}
-      </ul>
-    </div>
-  {/await}
+{#if diskUsage.value && usages.length}
+  <div class="wrapper">
+    <h2>{t('panel.diskUsage')}</h2>
+    <ul>
+      {#each usages as { path, progress, failed, label, title } (path)}
+        <li class={['path-item', { error: failed }]} title={title}>
+          <div class="path-details">
+            <span>
+              {path}
+            </span>
+            <span>
+              {label}
+            </span>
+          </div>
+          <ProgressBar progress={progress} />
+        </li>
+      {/each}
+    </ul>
+  </div>
 {/if}
 
 <style>
@@ -72,7 +96,7 @@
   }
 
   .path-item {
-    --progess-color: var(--color-progress-bar-stopped);
+    --progress-color: var(--color-progress-bar-stopped);
     --background-color: var(--color-progress-bar-stopped-background);
 
     font-weight: 400;
@@ -84,6 +108,11 @@
       fill 0.25s,
       color 0.25s;
     font-size: 13px;
+  }
+
+  .path-item.error {
+    --progress-color: var(--color-progress-bar-error);
+    --background-color: var(--color-progress-bar-error-background);
   }
 
   .path-details {

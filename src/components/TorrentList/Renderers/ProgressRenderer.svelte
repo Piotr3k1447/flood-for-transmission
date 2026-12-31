@@ -1,53 +1,50 @@
-<script>
+<script lang="ts">
   import Icon from '~components/Icon';
+  import ProgressBar from '~components/ProgressBar';
   import {
+    STATUSES,
     STATUS_STOPPED,
     STATUS_DOWNLOADING,
     STATUS_SEEDING,
   } from '~helpers/constants/statuses';
-  import ProgressBar from '../../ProgressBar/ProgressBar.svelte';
+  import { TRANSMISSION_COLUMN } from '~helpers/constants/columns';
+  import { getProgress, type TorrentProgress } from '~helpers/progressHelper';
+  import type { IconName } from '~types/icons';
 
-  const STATUS_ICON_MAP = {
-    [STATUS_STOPPED]: 'StopIcon',
-    [STATUS_DOWNLOADING]: 'StartIcon',
-    [STATUS_SEEDING]: 'StartIcon',
+  type Props = {
+    torrent: TorrentProgress;
   };
 
-  export let value;
-  export let torrentStatus;
-  export let torrentStatusClass;
-  export let metadataProgress;
-  export let checkingProgress;
-  export const column = null;
+  let { torrent }: Props = $props();
 
-  let progress = 0;
-  $: {
-    if (!Object.keys(STATUS_ICON_MAP).includes(torrentStatus)) {
-      progress = checkingProgress * 100;
-    } else if (metadataProgress < 1) {
-      progress = metadataProgress * 100;
-    } else {
-      progress = value * 100;
+  const iconName: IconName = $derived.by(() => {
+    switch (STATUSES[torrent[TRANSMISSION_COLUMN.STATUS]]) {
+      case STATUS_STOPPED:
+        return 'StopIcon';
+      case STATUS_DOWNLOADING:
+      case STATUS_SEEDING:
+        return 'StartIcon';
+      default:
+        return 'SpinnerIcon';
     }
-  }
-  $: iconName = STATUS_ICON_MAP[torrentStatus] || 'SpinnerIcon';
+  });
 </script>
 
-<div class="progress-renderer {torrentStatusClass}">
+<div class="progress-renderer">
   <Icon name={iconName} />
-  <ProgressBar progress={progress} />
+  <ProgressBar progress={getProgress(torrent) * 100} />
 </div>
 
 <style>
   .progress-renderer {
-    --progess-color: var(--color-progress-bar-download);
+    --progress-color: var(--color-progress-bar-download);
     --background-color: var(--color-progress-bar-download-background);
 
     align-items: center;
     display: flex;
     width: 100%;
     z-index: 1;
-    fill: var(--progess-color);
+    fill: var(--progress-color);
   }
 
   .progress-renderer :global(.icon) {
@@ -69,37 +66,37 @@
   7: selected inactive - opacite white
   */
 
-  .completed {
-    --progess-color: var(--color-progress-bar-upload);
+  :global(.completed) .progress-renderer {
+    --progress-color: var(--color-progress-bar-upload);
     --background-color: var(--color-progress-bar-upload-background);
   }
 
-  .stopped {
-    --progess-color: var(--color-progress-bar-stopped);
+  :global(.stopped) .progress-renderer {
+    --progress-color: var(--color-progress-bar-stopped);
     --background-color: var(--color-progress-bar-stopped-background);
   }
 
-  .error {
-    --progess-color: var(--color-progress-bar-error);
+  :global(.error) .progress-renderer {
+    --progress-color: var(--color-progress-bar-error);
     --background-color: var(--color-progress-bar-error-background);
   }
 
-  .checking,
-  .metadata {
-    --progess-color: var(--color-progress-bar-metadata);
+  :global(.checking) .progress-renderer,
+  :global(.metadata) .progress-renderer {
+    --progress-color: var(--color-progress-bar-metadata);
     --background-color: var(--color-progress-bar-metadata-background);
   }
 
-  .selected.active,
-  .selected.metadata,
-  .selected.checking {
-    --progess-color: var(--color-progress-bar-selected-active);
+  :global(.selected.active) .progress-renderer,
+  :global(.selected.metadata) .progress-renderer,
+  :global(.selected.checking) .progress-renderer {
+    --progress-color: var(--color-progress-bar-selected-active);
     --background-color: var(--color-progress-bar-selected-active-background);
   }
 
-  .selected.error,
-  .selected.stopped {
-    --progess-color: var(--color-progress-bar-selected-inactive);
+  :global(.selected.error) .progress-renderer,
+  :global(.selected.stopped) .progress-renderer {
+    --progress-color: var(--color-progress-bar-selected-inactive);
     --background-color: var(--color-progress-bar-selected-inactive-background);
   }
 </style>
