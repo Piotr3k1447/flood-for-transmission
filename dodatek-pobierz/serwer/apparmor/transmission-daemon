@@ -1,0 +1,3 @@
+# Torrent folder on the big disk. Added 2026-12-31; delete this file and reload the profile to undo.
+/mnt/hdd/torrent/ r,
+/mnt/hdd/torrent/** rwk,

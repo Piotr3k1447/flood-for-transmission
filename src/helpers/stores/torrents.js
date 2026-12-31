@@ -313,6 +313,24 @@ function createTorrentsStore() {
       });
     },
     verify: (ids) => transmission.verifyTorrents(ids),
+    // Downloads the finished files through nginx (/pobierz/<hash>) on the same host
+    download: (ids) => {
+      get(store)
+        .filter((torrent) => ids.includes(torrent.id))
+        .map((torrent) =>
+          /btih:([0-9a-f]{40})/i.exec(torrent[TRANSMISSION_COLUMN_MAGNET_LINK] || '')
+        )
+        .filter(Boolean)
+        .forEach((match, index) =>
+          setTimeout(() => {
+            const link = document.createElement('a');
+            link.href = `http://${location.hostname}/pobierz/${match[1].toLowerCase()}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          }, 1500 * index)
+        );
+    },
     copyMagnetLinks: (ids) => {
       const torrents = get(store);
       const selectedTorrents = torrents.filter((torrent) =>
