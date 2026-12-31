@@ -2,6 +2,8 @@
 
 ![Flood logo](flood.png)
 
+> **This fork** adds **Download** and **Download folder** to the menu of a torrent, to get its files through the browser. Installation: [dodatek-pobierz/README.md](dodatek-pobierz/README.md) (in Polish).
+
 Flood for Transmission is an alternative Web UI for [Transmission](https://transmissionbt.com/). It's a frontend web app that doesn't require any extra service running to communicate with Transmission. Even though it's a work-in-progress, it's definitely good enough to use.
 
 Flood for Transmission is a clone of [Flood](https://github.com/Flood-UI/flood), which is originally built for rTorrent. All design and feature credit goes out to the creators of that. The code however is not a copy at all, it's been built from the ground up to make it work with Transmission.
