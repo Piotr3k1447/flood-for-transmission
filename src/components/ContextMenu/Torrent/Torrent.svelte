@@ -4,6 +4,7 @@
   export let onItemClick;
   export let prio;
   export let onDownload;
+  export let onDownloadFolder;
   export let onStart;
   export let onStartNow;
   export let onStop;
@@ -22,7 +23,10 @@
   };
 </script>
 
-<li on:click={(...args) => onItemClick(onDownload, args)}>Pobierz</li>
+<li on:click={(...args) => onItemClick(onDownload, args)}>Download</li>
+<li on:click={(...args) => onItemClick(onDownloadFolder, args)}>
+  Download folder
+</li>
 <li on:click={(...args) => onItemClick(onStart, args)}>Start</li>
 <li on:click={(...args) => onItemClick(onStartNow, args)}>Start now</li>
 <li on:click={(...args) => onItemClick(onStop, args)}>Stop</li>

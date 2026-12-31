@@ -314,7 +314,8 @@ function createTorrentsStore() {
     },
     verify: (ids) => transmission.verifyTorrents(ids),
     // Downloads the finished files through nginx (/pobierz/<hash>) on the same host
-    download: (ids) => {
+    // suffix '/folder' takes everything in the torrent's folder
+    download: (ids, suffix = '') => {
       get(store)
         .filter((torrent) => ids.includes(torrent.id))
         .map((torrent) =>
@@ -324,7 +325,7 @@ function createTorrentsStore() {
         .forEach((match, index) =>
           setTimeout(() => {
             const link = document.createElement('a');
-            link.href = `http://${location.hostname}/pobierz/${match[1].toLowerCase()}`;
+            link.href = `http://${location.hostname}/pobierz/${match[1].toLowerCase()}${suffix}`;
             document.body.appendChild(link);
             link.click();
             link.remove();

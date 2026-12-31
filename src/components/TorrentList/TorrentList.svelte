@@ -99,7 +99,9 @@
       component: TorrentContextMenu,
       props: {
         prio,
-        onDownload: torrents.download.bind(this, $selectedTorrents),
+        onDownload: () => torrents.download($selectedTorrents),
+        onDownloadFolder: () =>
+          torrents.download($selectedTorrents, '/folder'),
         onStart: torrents.start.bind(this, $selectedTorrents),
         onStartNow: torrents.startNow.bind(this, $selectedTorrents),
         onStop: torrents.stop.bind(this, $selectedTorrents),

@@ -1,6 +1,6 @@
-# Flood for Transmission z opcją „Pobierz”
+# Flood for Transmission z opcją „Download”
 
-Dodaje do menu pod prawym przyciskiem opcję **Pobierz**, która ściąga pliki torrenta z serwera przez przeglądarkę. Jeden plik pobiera się bezpośrednio, kilka jako jeden ZIP. Bazuje na [flood-for-transmission](https://github.com/johman10/flood-for-transmission) z 19 lipca 2025.
+Dodaje do menu pod prawym przyciskiem opcję **Download**, która ściąga pliki torrenta z serwera przez przeglądarkę. Jeden plik pobiera się bezpośrednio, kilka jako jeden ZIP. **Download folder** bierze wszystko, co leży w folderze torrenta, także pliki rozpakowane tam później. Bazuje na [flood-for-transmission](https://github.com/johman10/flood-for-transmission) z 19 lipca 2025.
 
 Login sprawdza sam Transmission, więc nigdzie nie jest zapisane żadne hasło.
 
@@ -8,7 +8,7 @@ Login sprawdza sam Transmission, więc nigdzie nie jest zapisane żadne hasło.
 
 | Folder | Zawartość |
 |---|---|
-| `panel/` | gotowy motyw z opcją „Pobierz” |
+| `panel/` | gotowy motyw z opcją „Download” |
 | `serwer/php/` | skrypt, który sprawdza login i wysyła pliki |
 | `serwer/nginx/` | adres `/pobierz/`, tylko dla sieci domowej |
 | `serwer/apparmor/` | dostęp Transmission do folderu z torrentami |
@@ -55,6 +55,6 @@ Pliki torrentów muszą być czytelne dla użytkownika `www-data`. Po instalacji
 ## Uwagi
 
 - Panel musi być otwarty przez `http://`, a `/pobierz/` działa na porcie 80 tego samego adresu.
-- Aktualizacja motywu z oryginalnego projektu usunie opcję „Pobierz”.
+- Aktualizacja motywu z oryginalnego projektu usunie opcję „Download”.
 
 Licencja: taka jak oryginalnego projektu, plik `LICENSE`.
